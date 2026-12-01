@@ -78,11 +78,12 @@ Already using MQTT or the older cloud integration? Follow the
 
 ## Install
 
-Install the custom integration using either method below, then pair your sensor.
+Install the custom integration, then pair your sensor.
 
 | Method | Steps |
 |---|---|
-| **HACS** | Add `https://github.com/terrestream/terrestream` as a custom **Integration** repository. Download **Terrestream Local**, then restart Home Assistant. |
+| **Marketplace (Home Assistant 2026.11+)** | [Open Terrestream Local in Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=terrestream&repository=terrestream&category=integration). Connect GitHub if prompted, add the custom repository, and select **Install**. |
+| **HACS (before 2026.11)** | Add `https://github.com/terrestream/terrestream` as a custom **Integration** repository. Download **Terrestream Local**, then restart Home Assistant. |
 | **Manual** | Download the integration ZIP from [Releases](https://github.com/terrestream/terrestream/releases). Copy its `custom_components/terrestream_local` folder into your HA configuration directory, then restart HA. |
 
 Choose an integration release named `v<version>`; `client-v<version>` tags are

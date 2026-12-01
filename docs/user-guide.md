@@ -6,14 +6,27 @@ before installing.
 
 ## Installation and upgrades
 
-### HACS
+### Marketplace (Home Assistant 2026.11+)
+
+1. [Open Terrestream Local in Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=terrestream&repository=terrestream&category=integration). You can also go to
+   **Settings → Marketplace → Add from link** and enter
+   `https://github.com/terrestream/terrestream` as an **Integration**.
+2. Connect GitHub if Home Assistant prompts you, then add the repository.
+3. Open **Terrestream Local** and select **Install**. Follow the setup flow to pair
+   your sensor.
+
+If you already installed Terrestream Local through HACS, Home Assistant migrates
+the installation and its custom repository when you upgrade to 2026.11 or later.
+[Home Assistant's Marketplace migration guide](https://www.home-assistant.io/integrations/marketplace/#coming-from-hacs)
+
+### HACS (before Home Assistant 2026.11)
 
 1. [Install HACS](https://www.hacs.xyz/docs/use/download/download/).
 2. Open **Custom repositories**. Add `https://github.com/terrestream/terrestream`
    with category **Integration**.
 3. Download a published **Terrestream Local** integration release, then restart HA.
 
-The repository is not in HACS's default list. Integration releases use
+Integration releases use
 `v<version>`; client tags use `client-v<version>`.
 
 ### Manual
@@ -27,8 +40,9 @@ The repository is not in HACS's default list. Integration releases use
 Copy only the component folder. A dependency error usually means PyPI is
 unreachable or the required package is unavailable.
 
-**Upgrade:** back up HA, update through HACS or replace the component folder,
-then restart HA. Sensor firmware updates are separate.
+**Upgrade:** back up Home Assistant, update through Marketplace or HACS, or
+replace the component folder if you installed it manually. Restart Home
+Assistant to load the update. Sensor firmware updates are separate.
 
 ## Network and pairing
 
