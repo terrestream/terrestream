@@ -27,6 +27,8 @@ MQTT = {
     )
 }
 MQTT.update(voc="voc_index", nox="nox_index")
+CLOUD_DOMAIN = "terrestream"
+CLOUD_DEVICE_ID = "legacy_cloud_device_id"
 CLOUD = dict(
     zip(
         (
@@ -60,6 +62,51 @@ CLOUD = dict(
 )
 
 
+def _cloud_identifier(device: dr.DeviceEntry) -> str | None:
+    identifiers = [
+        value for domain, value in device.identifiers if domain == CLOUD_DOMAIN
+    ]
+    return identifiers[0] if len(identifiers) == 1 else None
+
+
+def _cloud_key(entity: er.RegistryEntry, device: dr.DeviceEntry) -> str | None:
+    if (entity.domain, entity.platform, entity.device_id) != (
+        "sensor",
+        CLOUD_DOMAIN,
+        device.id,
+    ):
+        return None
+    if (identifier := _cloud_identifier(device)) is None:
+        return None
+    prefix = f"{CLOUD_DOMAIN}_{identifier}_"
+    if entity.unique_id.startswith(prefix):
+        return CLOUD.get(entity.unique_id.removeprefix(prefix))
+    return None
+
+
+def cloud_history_devices(hass: HomeAssistant) -> dict[str, str]:
+    """List registered cloud devices with known measurement entities for confirmation."""
+    devices = dr.async_get(hass)
+    choices: dict[str, str] = {}
+    for entity in er.async_get(hass).entities.values():
+        if (
+            entity.platform != CLOUD_DOMAIN
+            or not entity.device_id
+            or entity.device_id in choices
+            or not isinstance(
+                device := devices.async_get(entity.device_id), dr.DeviceEntry
+            )
+            or _cloud_key(entity, device) is None
+        ):
+            continue
+        label = device.name_by_user or device.name or "Terrestream"
+        details = ", ".join(
+            filter(None, (device.serial_number, _cloud_identifier(device)))
+        )
+        choices[device.id] = f"{label} ({details})"
+    return choices
+
+
 def migrate(hass: HomeAssistant, entry: TerrestreamConfigEntry, data: Snapshot) -> None:
     source = entry.data.get("legacy_source", "none")
     if source == "none":
@@ -68,36 +115,30 @@ def migrate(hass: HomeAssistant, entry: TerrestreamConfigEntry, data: Snapshot) 
     registry = er.async_get(hass)
     devices = dr.async_get(hass)
     loaded = entity_sources(hass)
-    prefixes = {f"{uuid}_": MQTT} if source == "mqtt" else {}
-    if source == "terrestream":
-        # Match against the old adapter's authenticated roster without a cloud request.
-        for coordinator in hass.data.get("terrestream", {}).values():
-            if not getattr(coordinator, "last_update_success", False):
-                continue
-            if not getattr(coordinator, "disable_raw_signals", False):
-                continue
-            for device_id, device in (
-                (coordinator.data or {}).get("devices", {}).items()
-            ):
-                if device.get("meta", {}).get("device_uuid") == uuid:
-                    prefixes[f"terrestream_{device_id}_"] = CLOUD
-        if not prefixes:
+    cloud_device: dr.DeviceEntry | None = None
+    if source == CLOUD_DOMAIN:
+        selection = entry.data.get(CLOUD_DEVICE_ID)
+        if (
+            not selection
+            or not isinstance(selected := devices.async_get(selection), dr.DeviceEntry)
+            or _cloud_identifier(selected) is None
+        ):
             raise ConfigEntryNotReady(
                 translation_domain=DOMAIN, translation_key="migration_cloud"
             )
+        cloud_device = selected
     candidates = []
     targets = set()
+    mqtt_prefix = f"{uuid}_"
     for old in registry.entities.values():
         if old.domain != "sensor" or old.platform != source:
             continue
-        key = next(
-            (
-                mapping.get(old.unique_id.removeprefix(prefix))
-                for prefix, mapping in prefixes.items()
-                if old.unique_id.startswith(prefix)
-            ),
-            None,
-        )
+        if cloud_device is not None:
+            key = _cloud_key(old, cloud_device)
+        else:
+            if source != "mqtt" or not old.unique_id.startswith(mqtt_prefix):
+                continue
+            key = MQTT.get(old.unique_id.removeprefix(mqtt_prefix))
         if key is None:
             continue
         if old.entity_id in loaded:
@@ -117,7 +158,10 @@ def migrate(hass: HomeAssistant, entry: TerrestreamConfigEntry, data: Snapshot) 
             raise ConfigEntryNotReady(
                 translation_domain=DOMAIN, translation_key="migration_duplicate"
             )
-        if old.config_entry_id is None:
+        if old.config_entry_id is None or (
+            cloud_device is not None
+            and old.config_entry_id not in cloud_device.config_entries
+        ):
             raise ConfigEntryNotReady(
                 translation_domain=DOMAIN, translation_key="migration_owner"
             )
@@ -183,10 +227,12 @@ def migrate(hass: HomeAssistant, entry: TerrestreamConfigEntry, data: Snapshot) 
         }
         if len(areas) == 1 and None not in areas:
             devices.async_update_device(device.id, area_id=areas.pop())
+    completed = dict(entry.data)
+    completed.pop(CLOUD_DEVICE_ID, None)
     hass.config_entries.async_update_entry(
         entry,
         data={
-            **entry.data,
+            **completed,
             "legacy_source": "none",
             "migrated_entity_ids": [old.entity_id for old, _ in candidates],
         },

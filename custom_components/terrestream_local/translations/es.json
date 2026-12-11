@@ -7,25 +7,32 @@
         "data": {
           "host": "Dirección IP o nombre de host del dispositivo",
           "code": "Código de emparejamiento",
-          "legacy_source": "Historial de mediciones existente (opcional)"
+          "legacy_source": "Historial de mediciones existente (opcional)",
+          "legacy_cloud_device_id": "Dispositivo anterior de Terrestream en la nube"
         },
         "description": "En el dispositivo, abre Configuración → Home Assistant → Emparejar e introduce el código de ocho dígitos. Caduca a los dos minutos.\n\nSi ya usas MQTT o la integración de Terrestream en la nube, sigue la guía de migración antes de seleccionar un historial existente.",
         "data_description": {
           "host": "Por ejemplo, 192.168.1.50. La detección lo completa automáticamente.",
           "code": "Conserva los ceros iniciales.",
-          "legacy_source": "Elige Nueva configuración salvo que hayas preparado las entidades anteriores para migrarlas."
+          "legacy_source": "Elige Nueva configuración salvo que hayas preparado las entidades anteriores para migrarlas.",
+          "legacy_cloud_device_id": "Solo es necesario para conservar el historial de la nube. Selecciona el dispositivo anterior que corresponde al sensor que estás emparejando."
         }
       },
       "reconfigure": {
-        "title": "Cambiar dirección del dispositivo",
+        "title": "Cambiar la dirección del dispositivo o reanudar la migración",
         "data": {
-          "host": "Dirección IP o nombre de host del dispositivo"
+          "host": "Dirección IP o nombre de host del dispositivo",
+          "legacy_cloud_device_id": "Dispositivo anterior de Terrestream en la nube"
+        },
+        "data_description": {
+          "legacy_cloud_device_id": "Solo es necesario para conservar el historial de la nube. Selecciona el dispositivo anterior que corresponde al sensor que estás emparejando."
         }
       }
     },
     "error": {
       "cannot_connect": "No se puede conectar. Comprueba el Wi-Fi y abre una nueva ventana de emparejamiento en el dispositivo.",
-      "invalid_auth": "Error de emparejamiento. Comprueba el código mostrado y vuelve a intentarlo."
+      "invalid_auth": "Error de emparejamiento. Comprueba el código mostrado y vuelve a intentarlo.",
+      "select_cloud_device": "Selecciona el dispositivo anterior correspondiente. Si no aparece, conserva su dispositivo y sus entidades de medición en Home Assistant o elige Nueva configuración."
     },
     "abort": {
       "already_configured": "Este dispositivo ya está configurado.",
@@ -266,7 +273,7 @@
       "message": "No se pudo conectar con el dispositivo. Vuelve a conectarlo antes de exportar sus preferencias."
     },
     "migration_cloud": {
-      "message": "En la integración anterior de Terrestream, desactiva las mediciones sin procesar y vuelve a cargarla. Su lista actual debe identificar este dispositivo."
+      "message": "Abre Reconfigurar en Terrestream Local y selecciona el dispositivo anterior correspondiente para reanudar la migración del historial."
     },
     "migration_active": {
       "message": "Desactiva las entidades de medición anteriores de este dispositivo antes de migrar. Los demás dispositivos MQTT y los análisis en la nube pueden seguir activos."
@@ -278,7 +285,7 @@
       "message": "Los historiales duplicados requieren una elección manual antes de migrar."
     },
     "migration_owner": {
-      "message": "La medición anterior no pertenece a ninguna integración."
+      "message": "La medición anterior no pertenece a la integración esperada."
     },
     "migration_missing": {
       "message": "No se encontraron entidades de medición anteriores compatibles con este dispositivo."

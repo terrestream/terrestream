@@ -1,5 +1,15 @@
 # Changelog
 
+## Home Assistant integration 0.1.3
+
+- Opt-in cloud history migration now asks you to confirm the old Terrestream
+  device and identifies its measurements using Home Assistant's device and entity
+  registries. It no longer reads the legacy integration's runtime data.
+- A pending cloud migration can be resumed through Reconfigure. Existing entity
+  IDs and their recorder history are preserved, with the existing migration checks
+  and rollback unchanged. MQTT migration, the Python client, and the optional
+  Alexa companion are unchanged.
+
 ## Home Assistant integration 0.1.2 — October 13, 2026
 
 - Publish the optional Alexa Matterbridge companion, with the pinned bridge and

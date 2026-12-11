@@ -130,11 +130,13 @@ def old_measurement(hass, source="mqtt"):
     old.add_to_hass(hass)
     local = config_entry()
     local.add_to_hass(hass)
-    hass.config_entries.async_update_entry(
-        local, data={**local.data, "legacy_source": source}
-    )
     device = dr.async_get(hass).async_get_or_create(
-        config_entry_id=old.entry_id, identifiers={(source, UUID)}
+        config_entry_id=old.entry_id,
+        identifiers={(source, "42" if source == "terrestream" else UUID)},
+    )
+    selection = {"legacy_cloud_device_id": device.id} if source == "terrestream" else {}
+    hass.config_entries.async_update_entry(
+        local, data={**local.data, "legacy_source": source, **selection}
     )
     entity = er.async_get(hass).async_get_or_create(
         "sensor",
@@ -148,24 +150,8 @@ def old_measurement(hass, source="mqtt"):
     return old, local, device, entity
 
 
-async def test_cloud_migration_ignores_stale_rosters_and_matches_only_uuid(hass):
-    old, local, device, entity = old_measurement(hass, "terrestream")
-    hass.data["terrestream"] = {
-        "stale": SimpleNamespace(last_update_success=False),
-        "active_raw": SimpleNamespace(
-            last_update_success=True, disable_raw_signals=False
-        ),
-        old.entry_id: SimpleNamespace(
-            last_update_success=True,
-            disable_raw_signals=True,
-            data={
-                "devices": {
-                    1: {"meta": {"device_uuid": "other"}},
-                    42: {"meta": {"device_uuid": UUID}},
-                }
-            },
-        ),
-    }
+async def test_cloud_migration_restores_selected_device_area(hass):
+    _old, local, device, entity = old_measurement(hass, "terrestream")
     area = ar.async_get(hass).async_create("Bedroom")
     dr.async_get(hass).async_update_device(device.id, area_id=area.id)
     migrate(hass, local, snapshot())
@@ -173,8 +159,9 @@ async def test_cloud_migration_ignores_stale_rosters_and_matches_only_uuid(hass)
     assert dr.async_get(hass).async_get(moved.device_id).area_id == area.id
 
 
-async def test_loaded_old_entity_blocks_migration_before_changes(hass):
-    _old, local, _device, entity = old_measurement(hass)
+@pytest.mark.parametrize("source", ["mqtt", "terrestream"])
+async def test_loaded_old_entity_blocks_migration_before_changes(hass, source):
+    _old, local, _device, entity = old_measurement(hass, source)
     with (
         patch(
             "custom_components.terrestream_local.migration.entity_sources",
@@ -183,7 +170,7 @@ async def test_loaded_old_entity_blocks_migration_before_changes(hass):
         pytest.raises(ConfigEntryNotReady),
     ):
         migrate(hass, local, snapshot())
-    assert er.async_get(hass).async_get(entity.entity_id).platform == "mqtt"
+    assert er.async_get(hass).async_get(entity.entity_id).platform == source
 
 
 async def test_migration_no_source_is_actionable_and_completed_moves_are_idempotent(

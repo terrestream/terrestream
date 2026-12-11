@@ -8,24 +8,31 @@
         "data": {
           "host": "Device IP address or hostname",
           "code": "Pairing code",
-          "legacy_source": "Existing measurement history (optional)"
+          "legacy_source": "Existing measurement history (optional)",
+          "legacy_cloud_device_id": "Previous Terrestream cloud device"
         },
         "data_description": {
           "host": "For example, 192.168.1.50. Discovery fills this in automatically.",
           "code": "Keep any leading zeros.",
-          "legacy_source": "Choose New setup unless you have prepared your previous entities for migration."
+          "legacy_source": "Choose New setup unless you have prepared your previous entities for migration.",
+          "legacy_cloud_device_id": "Required only to preserve cloud history. Select the old device that matches the sensor you are pairing."
         }
       },
       "reconfigure": {
-        "title": "Update device address",
+        "title": "Update device address or pending migration",
         "data": {
-          "host": "Device IP address or hostname"
+          "host": "Device IP address or hostname",
+          "legacy_cloud_device_id": "Previous Terrestream cloud device"
+        },
+        "data_description": {
+          "legacy_cloud_device_id": "Required only to preserve cloud history. Select the old device that matches the sensor you are pairing."
         }
       }
     },
     "error": {
       "cannot_connect": "Cannot connect. Check Wi-Fi and open a new pairing window on the device.",
-      "invalid_auth": "Pairing failed. Check the displayed code and try again."
+      "invalid_auth": "Pairing failed. Check the displayed code and try again.",
+      "select_cloud_device": "Select the matching old cloud device. If it is not listed, keep its device and measurement entities in Home Assistant or choose New setup."
     },
     "abort": {
       "already_configured": "This device is already configured.",
@@ -266,7 +273,7 @@
       "message": "The device could not be reached. Reconnect it before exporting its preferences."
     },
     "migration_cloud": {
-      "message": "In the old Terrestream integration, disable raw signals and reload it; its current roster must identify this device"
+      "message": "Open Reconfigure in Terrestream Local and select the matching old cloud device to resume history migration."
     },
     "migration_active": {
       "message": "Disable the old device's measurement entities before migration; keep other MQTT devices and cloud insights enabled"
@@ -278,7 +285,7 @@
       "message": "Duplicate measurement histories require a manual choice before migration"
     },
     "migration_owner": {
-      "message": "The old measurement has no integration owner"
+      "message": "The old measurement has no matching integration owner."
     },
     "migration_missing": {
       "message": "No compatible previous measurement entities were found for this device"

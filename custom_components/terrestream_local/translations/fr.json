@@ -8,24 +8,31 @@
         "data": {
           "host": "Adresse IP ou nom d’hôte de l’appareil",
           "code": "Code de jumelage",
-          "legacy_source": "Historique existant (facultatif)"
+          "legacy_source": "Historique existant (facultatif)",
+          "legacy_cloud_device_id": "Ancien appareil Terrestream dans le cloud"
         },
         "data_description": {
           "host": "Par exemple, 192.168.1.50. La découverte remplit ce champ automatiquement.",
           "code": "Conservez les zéros au début du code.",
-          "legacy_source": "Choisissez Nouvelle configuration, sauf si vous avez préparé vos anciennes entités pour la migration."
+          "legacy_source": "Choisissez Nouvelle configuration, sauf si vous avez préparé vos anciennes entités pour la migration.",
+          "legacy_cloud_device_id": "Requis uniquement pour conserver l’historique du cloud. Sélectionnez l’ancien appareil correspondant au capteur que vous jumelez."
         }
       },
       "reconfigure": {
-        "title": "Modifier l’adresse de l’appareil",
+        "title": "Modifier l’adresse de l’appareil ou reprendre la migration",
         "data": {
-          "host": "Adresse IP ou nom d’hôte de l’appareil"
+          "host": "Adresse IP ou nom d’hôte de l’appareil",
+          "legacy_cloud_device_id": "Ancien appareil Terrestream dans le cloud"
+        },
+        "data_description": {
+          "legacy_cloud_device_id": "Requis uniquement pour conserver l’historique du cloud. Sélectionnez l’ancien appareil correspondant au capteur que vous jumelez."
         }
       }
     },
     "error": {
       "cannot_connect": "Connexion impossible. Vérifiez le Wi-Fi et ouvrez une nouvelle fenêtre de jumelage sur l’appareil.",
-      "invalid_auth": "Échec du jumelage. Vérifiez le code affiché et réessayez."
+      "invalid_auth": "Échec du jumelage. Vérifiez le code affiché et réessayez.",
+      "select_cloud_device": "Sélectionnez l’ancien appareil correspondant. S’il ne figure pas dans la liste, conservez son appareil et ses entités de mesure dans Home Assistant ou choisissez Nouvelle configuration."
     },
     "abort": {
       "already_configured": "Cet appareil est déjà configuré.",
@@ -266,7 +273,7 @@
       "message": "Impossible de joindre l’appareil. Reconnectez-le avant d’exporter ses préférences."
     },
     "migration_cloud": {
-      "message": "Dans l’ancienne intégration Terrestream, désactivez les mesures brutes et rechargez-la. Sa liste actuelle doit identifier cet appareil."
+      "message": "Ouvrez Reconfigurer dans Terrestream Local et sélectionnez l’ancien appareil correspondant pour poursuivre la migration de l’historique."
     },
     "migration_active": {
       "message": "Désactivez les anciennes entités de mesure de cet appareil avant la migration. Les autres appareils MQTT et les analyses cloud peuvent rester actifs."
@@ -278,7 +285,7 @@
       "message": "Des historiques de mesure en double nécessitent un choix manuel avant la migration."
     },
     "migration_owner": {
-      "message": "L’ancienne mesure n’appartient à aucune intégration."
+      "message": "La mesure précédente ne dépend pas de l’intégration attendue."
     },
     "migration_missing": {
       "message": "Aucune ancienne entité de mesure compatible n’a été trouvée pour cet appareil."
