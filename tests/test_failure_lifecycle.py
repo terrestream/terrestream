@@ -58,6 +58,32 @@ async def test_accepted_update_does_not_poll_during_restart(hass):
         refresh.assert_not_awaited()
 
 
+async def test_one_missed_poll_preserves_entities_until_the_next_poll(hass):
+    entry = config_entry()
+    entry.add_to_hass(hass)
+    client = AsyncMock()
+    reading = snapshot()
+    client.refresh.side_effect = [
+        reading,
+        ClientError("timeout"),
+        ClientError("timeout"),
+        reading,
+        ClientError("timeout"),
+    ]
+    coordinator = Coordinator(hass, entry, client)
+
+    await coordinator.async_refresh()
+    assert coordinator.last_update_success
+    await coordinator.async_refresh()
+    assert coordinator.last_update_success and coordinator.data is reading
+    await coordinator.async_refresh()
+    assert not coordinator.last_update_success
+    await coordinator.async_refresh()
+    assert coordinator.last_update_success and coordinator.data is reading
+    await coordinator.async_refresh()
+    assert coordinator.last_update_success and coordinator.data is reading
+
+
 @pytest.mark.parametrize(
     "profile_supported,available,settings,error",
     [

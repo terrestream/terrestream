@@ -37,6 +37,7 @@ class Coordinator(DataUpdateCoordinator[Snapshot]):
         self.client = client
         self.entry = entry
         self._next_clock = 0.0
+        self._missed_polls = 0
         self._command_lock = asyncio.Lock()
 
     async def _async_update_data(self) -> Snapshot:
@@ -50,6 +51,7 @@ class Coordinator(DataUpdateCoordinator[Snapshot]):
             ir.async_delete_issue(
                 self.hass, DOMAIN, f"controller_{self.entry.entry_id}"
             )
+            self._missed_polls = 0
             return data
         except AuthenticationError as err:
             raise ConfigEntryAuthFailed(
@@ -68,6 +70,13 @@ class Coordinator(DataUpdateCoordinator[Snapshot]):
                 "Another controller is active; stop duplicate instances and reload"
             ) from err
         except ClientError as err:
+            self._missed_polls += 1
+            if (
+                self.data is not None
+                and self.last_update_success
+                and self._missed_polls == 1
+            ):
+                return self.data
             raise UpdateFailed("Local device unavailable") from err
 
     async def command(self, method: str, **arguments: Any) -> None:

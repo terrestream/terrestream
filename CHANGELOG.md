@@ -1,5 +1,12 @@
 # Changelog
 
+## Home Assistant integration 0.1.4
+
+- Keep the last available readings and controls through one missed device poll.
+  Two consecutive failed polls mark the device entities unavailable, and the
+  next successful poll restores them. Individual sensor readings still expire
+  on their own freshness timers.
+
 ## Home Assistant integration 0.1.3
 
 - Opt-in cloud history migration now asks you to confirm the old Terrestream
