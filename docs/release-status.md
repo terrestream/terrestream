@@ -1,18 +1,25 @@
 # Release status
 
-**Terrestream℠ Indoor Air Quality sensor · October 13, 2026**
+**Terrestream℠ Indoor Air Quality sensor · December 12, 2026**
 
 | Component | Status |
 |---|---|
-| Custom integration 0.1.2 | Manual archive and HACS custom repository; Python client remains 0.1.1 |
-| Optional Alexa companion 0.1.2 | Separate native Matterbridge setup; see the [Alexa guide](../alexa/README.md) |
+| Custom integration 0.1.5 | Manual archive and HACS custom repository |
+| Optional Alexa companion | Separate native Matterbridge setup via the [Alexa guide](../alexa/README.md) |
 | Python client 0.1.1 | [Published on PyPI](https://pypi.org/project/terrestream-local/0.1.1/); installed automatically by HA |
-| Firmware 4.1.0 | Published fleet-wide through the normal signed server update path |
-| HACS default catalog | Not included; add this repository manually |
-| HA Core / Works with Home Assistant | Not submitted through this release; acceptance and certification are separate |
+| Firmware | Native integration support starts with firmware 4.1.0. On-device approval requires firmware 5.0.6 with local approval support. |
+| HACS default catalog | [Catalog review](https://github.com/hacs/default/pull/15376) is open. Add this repository manually. |
 
-Firmware 4.0.72 does not support this protocol. Firmware distribution does not
-establish installation on every sensor or completion of all qualification work.
+## 0.1.5 pairing verification — December 12, 2026
+
+An R500 bench monitor running Dashboard firmware 5.0.6 paired with Home
+Assistant Core 2026.12.2 through Terrestream Local 0.1.5. The three words matched
+on both screens and all 12 readings were available after approval. Bench
+testing covered discovery, approval, concurrent requests, cancellation,
+decline, expiry, retry, reboot, and local removal. A test relay carried the
+monitor’s discovery announcements into the isolated Home Assistant network.
+
+Earlier supported firmware uses the eight-digit code on the monitor.
 
 ## 0.1.2 Alexa display companion — October 13, 2026
 
