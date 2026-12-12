@@ -74,6 +74,9 @@ async def test_cloud_history_requires_confirmation_before_pairing(
         flow = await hass.config_entries.flow.async_init(
             "terrestream_local", context={"source": "user"}
         )
+        flow = await hass.config_entries.flow.async_configure(
+            flow["flow_id"], {"next_step_id": "code"}
+        )
         fields = {
             str(key): selector for key, selector in flow["data_schema"].schema.items()
         }
@@ -149,6 +152,9 @@ async def test_new_pairing_and_duplicate(hass):
         flow = await hass.config_entries.flow.async_init(
             "terrestream_local", context={"source": "user"}
         )
+        flow = await hass.config_entries.flow.async_configure(
+            flow["flow_id"], {"next_step_id": "code"}
+        )
         result = await hass.config_entries.flow.async_configure(
             flow["flow_id"], {"host": "device.local", "code": "12345678"}
         )
@@ -157,6 +163,9 @@ async def test_new_pairing_and_duplicate(hass):
         await hass.async_block_till_done()
         flow = await hass.config_entries.flow.async_init(
             "terrestream_local", context={"source": "user"}
+        )
+        flow = await hass.config_entries.flow.async_configure(
+            flow["flow_id"], {"next_step_id": "code"}
         )
         result = await hass.config_entries.flow.async_configure(
             flow["flow_id"], {"host": "device.local", "code": "12345678"}
@@ -171,6 +180,9 @@ async def test_pairing_transport_error(hass):
     ):
         flow = await hass.config_entries.flow.async_init(
             "terrestream_local", context={"source": "user"}
+        )
+        flow = await hass.config_entries.flow.async_configure(
+            flow["flow_id"], {"next_step_id": "code"}
         )
         result = await hass.config_entries.flow.async_configure(
             flow["flow_id"], {"host": "device.local", "code": "12345678"}

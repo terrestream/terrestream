@@ -3,6 +3,30 @@
   "config": {
     "step": {
       "user": {
+        "title": "Elige cómo vincular tu Terrestream",
+        "menu_options": {
+          "approval": "Aprobar en el monitor",
+          "code": "Usar un código de ocho dígitos"
+        }
+      },
+      "approval": {
+        "title": "Aprobar en el monitor",
+        "data": {
+          "host": "Dirección IP o nombre de host del dispositivo",
+          "legacy_source": "Historial de mediciones existente (opcional)",
+          "legacy_cloud_device_id": "Dispositivo anterior de Terrestream en la nube"
+        },
+        "description": "Continúa para enviar una solicitud de vinculación por la red local. Dispones de cinco minutos desde que el monitor muestra la solicitud.",
+        "data_description": {
+          "host": "Por ejemplo, 192.168.1.50. La detección lo completa automáticamente.",
+          "legacy_source": "Elige Nueva configuración salvo que hayas preparado las entidades anteriores para migrarlas.",
+          "legacy_cloud_device_id": "Solo es necesario para conservar el historial de la nube. Selecciona el dispositivo anterior que corresponde al sensor que estás emparejando."
+        }
+      },
+      "wait_for_approval": {
+        "title": "Aprobar en el monitor"
+      },
+      "code": {
         "title": "Conecta tu Terrestream",
         "data": {
           "host": "Dirección IP o nombre de host del dispositivo",
@@ -10,7 +34,7 @@
           "legacy_source": "Historial de mediciones existente (opcional)",
           "legacy_cloud_device_id": "Dispositivo anterior de Terrestream en la nube"
         },
-        "description": "En el dispositivo, abre Configuración → Home Assistant → Emparejar e introduce el código de ocho dígitos. Caduca a los dos minutos.\n\nSi ya usas MQTT o la integración de Terrestream en la nube, sigue la guía de migración antes de seleccionar un historial existente.",
+        "description": "En un monitor antiguo, abre Home Assistant en los ajustes e inicia la vinculación por código. Introduce los ocho dígitos antes de que caduque.",
         "data_description": {
           "host": "Por ejemplo, 192.168.1.50. La detección lo completa automáticamente.",
           "code": "Conserva los ceros iniciales.",
@@ -32,7 +56,13 @@
     "error": {
       "cannot_connect": "No se puede conectar. Comprueba el Wi-Fi y abre una nueva ventana de emparejamiento en el dispositivo.",
       "invalid_auth": "Error de emparejamiento. Comprueba el código mostrado y vuelve a intentarlo.",
-      "select_cloud_device": "Selecciona el dispositivo anterior correspondiente. Si no aparece, conserva su dispositivo y sus entidades de medición en Home Assistant o elige Nueva configuración."
+      "select_cloud_device": "Selecciona el dispositivo anterior correspondiente. Si no aparece, conserva su dispositivo y sus entidades de medición en Home Assistant o elige Nueva configuración.",
+      "busy": "Hay otra solicitud activa. Espera a que termine o inténtalo de nuevo en un momento.",
+      "closed": "La solicitud se cerró. Inténtalo de nuevo para enviar otra.",
+      "declined": "La solicitud se rechazó en el monitor. Inténtalo de nuevo para vincularlo.",
+      "cancelled": "La solicitud se canceló. Inténtalo de nuevo para enviar otra.",
+      "expired": "La solicitud caducó. Inténtalo de nuevo para enviar otra.",
+      "approval_unavailable": "No se pudo completar la aprobación. Comprueba el Wi-Fi. Si el monitor ya está vinculado, desconéctalo en su pantalla. El firmware anterior usa un código."
     },
     "abort": {
       "already_configured": "Este dispositivo ya está configurado.",
@@ -40,6 +70,9 @@
       "invalid_discovery": "El anuncio no incluye la identidad del dispositivo.",
       "cannot_connect": "No se pudo autenticar el dispositivo en esta dirección.",
       "reconfigure_successful": "Dirección del dispositivo actualizada."
+    },
+    "progress": {
+      "approve_on_monitor": "Comprueba estas palabras en el monitor y toca Aprobar.\n\n**{words}**"
     }
   },
   "issues": {

@@ -5,6 +5,18 @@ production; wire changes require corresponding client and firmware updates.
 
 ## Trust and pairing
 
+Firmware 5.0.6 adds the `approval=1` discovery capability. For an unpaired monitor,
+the approval listener accepts one pending request on the local pairing port. A
+committed, ephemeral P-256 key exchange binds the device identity and both peers
+to the three words shown on the two screens. The monitor starts a five-minute
+deadline when it displays the request. Approval applies to that displayed request
+and exposes encrypted credentials to its Home Assistant peer for a short grace
+period. The existing pinned-TLS identity check and durable confirmation complete
+the handoff. Decline, cancellation, expiry, or losing the local network retires the
+pending approval. Retrying creates a new exchange.
+
+The physical code flow below remains available for legacy pairing.
+
 The device exposes a temporary HTTP service on port 6054 only during a physical
 120-second pairing window. `POST /pair` carries Espressif protocomm Security 2
 messages (SRP6a, 3072-bit group, SHA-512, username `terrestream`, eight decimal code

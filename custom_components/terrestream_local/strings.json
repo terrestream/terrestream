@@ -3,8 +3,32 @@
   "config": {
     "step": {
       "user": {
+        "title": "Choose how to pair your Terrestream",
+        "menu_options": {
+          "approval": "Approve on the monitor",
+          "code": "Use an eight-digit pairing code"
+        }
+      },
+      "approval": {
+        "title": "Approve on the monitor",
+        "description": "Continue to send a pairing request over the local network. The monitor gives you five minutes to approve after it displays the request.",
+        "data": {
+          "host": "Device IP address or hostname",
+          "legacy_source": "Existing measurement history (optional)",
+          "legacy_cloud_device_id": "Previous Terrestream cloud device"
+        },
+        "data_description": {
+          "host": "For example, 192.168.1.50. Discovery fills this in automatically.",
+          "legacy_source": "Choose New setup unless you have prepared your previous entities for migration.",
+          "legacy_cloud_device_id": "Required only to preserve cloud history. Select the old device that matches the sensor you are pairing."
+        }
+      },
+      "wait_for_approval": {
+        "title": "Approve on the monitor"
+      },
+      "code": {
         "title": "Connect your Terrestream",
-        "description": "On your device, open Setup → Home Assistant → Pair and enter its eight-digit code. The code expires after two minutes.\n\nIf you already use MQTT or the Terrestream cloud integration, follow the migration guide before choosing an existing history.",
+        "description": "For an older monitor, open Home Assistant in the monitor settings and start code pairing. Enter all eight digits before the code expires.",
         "data": {
           "host": "Device IP address or hostname",
           "code": "Pairing code",
@@ -32,7 +56,13 @@
     "error": {
       "cannot_connect": "Cannot connect. Check Wi-Fi and open a new pairing window on the device.",
       "invalid_auth": "Pairing failed. Check the displayed code and try again.",
-      "select_cloud_device": "Select the matching old cloud device. If it is not listed, keep its device and measurement entities in Home Assistant or choose New setup."
+      "select_cloud_device": "Select the matching old cloud device. If it is not listed, keep its device and measurement entities in Home Assistant or choose New setup.",
+      "busy": "Another pairing request is active. Let it finish or try again in a moment.",
+      "closed": "The request is closed. Try again to send a fresh request.",
+      "declined": "The request was declined on the monitor. Try again if you want to pair.",
+      "cancelled": "The request was cancelled. Try again to send a fresh request.",
+      "expired": "The request expired. Try again to send a fresh request.",
+      "approval_unavailable": "Unable to start or finish approval. Check Wi-Fi. If already paired, disconnect on the monitor first. Older firmware uses code pairing."
     },
     "abort": {
       "already_configured": "This device is already configured.",
@@ -40,6 +70,9 @@
       "invalid_discovery": "Discovery did not include a device identity.",
       "cannot_connect": "The discovered endpoint could not be authenticated.",
       "reconfigure_successful": "Device address updated."
+    },
+    "progress": {
+      "approve_on_monitor": "On the monitor, compare these words and tap Approve.\n\n**{words}**"
     }
   },
   "issues": {

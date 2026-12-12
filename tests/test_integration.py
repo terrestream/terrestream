@@ -85,6 +85,10 @@ async def test_wrong_pairing_code_shows_auth_error(hass: HomeAssistant):
         flow = await hass.config_entries.flow.async_init(
             DOMAIN, context={"source": "user"}
         )
+        assert flow["type"] == FlowResultType.MENU
+        flow = await hass.config_entries.flow.async_configure(
+            flow["flow_id"], {"next_step_id": "code"}
+        )
         assert flow["type"] == FlowResultType.FORM
         result = await hass.config_entries.flow.async_configure(
             flow["flow_id"], {"host": "device.local", "code": "12345678"}

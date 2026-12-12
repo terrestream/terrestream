@@ -49,7 +49,8 @@ Assistant to load the update. Sensor firmware updates are separate.
 | Field or connection | Requirement |
 |---|---|
 | Device address | Reachable IP address or hostname; no URL or port |
-| Pairing code | Eight digits from **Setup → Home Assistant → Pair**; valid for two minutes |
+| On-device approval (5.0.6+) | Add in Home Assistant, compare the words on both screens, and tap **Approve** on the monitor within five minutes |
+| Code pairing | On older firmware, start code pairing in the monitor's Home Assistant screen and enter its eight-digit code within two minutes |
 | Existing history | **New setup**, or a prepared [migration](migration.md) |
 | Discovery | Usually the same local network |
 | Routed networks/VLANs | Manual address entry; allow TCP 6054 for pairing and 6053 for normal use |
@@ -57,6 +58,10 @@ Assistant to load the update. Sensor firmware updates are separate.
 
 Keep the local ports off the public internet. Use one active HA controller per
 sensor. Pairing needs no Terrestream web account.
+
+If a request expires, is declined, or is cancelled in Home Assistant, send a fresh
+request from Home Assistant. A monitor already paired with another instance must
+be disconnected on its **Home Assistant** screen before adding it to the new instance.
 
 ## Measurements
 

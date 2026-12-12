@@ -89,15 +89,17 @@ Install the custom integration, then pair your sensor.
 Choose an integration release named `v<version>`; `client-v<version>` tags are
 for the Python package. [Detailed installation and upgrades →](docs/user-guide.md#installation-and-upgrades)
 
-## Pair in five steps
+## Pair with Home Assistant
 
-1. Connect the sensor to Wi-Fi.
-2. On its screen, open **Setup → Home Assistant → Pair**.
-3. In HA, open **Settings → Devices & services** and select the discovered sensor.
-   If it is missing, choose **Add integration → Terrestream Local** and enter its IP address.
-4. Enter all **eight digits** of the pairing code, including leading zeros.
-   The code expires after two minutes; tap **Pair** for a new one.
-5. Choose a name and area, then add readings to your dashboard.
+1. Connect the sensor to Wi-Fi with the Terrestream app or the monitor's browser setup.
+2. In **Settings → Devices & services**, add the discovered R500. If it is missing,
+   select **Add integration → Terrestream Local → Approve on the monitor** and enter its IP address.
+3. On firmware 5.0.6 or later with local approval support, compare the words on both screens
+   and tap **Approve** on the monitor. The request lasts five minutes from the time it appears.
+4. Choose a name and area, then add readings to your dashboard.
+
+For older firmware, open **Home Assistant** in the monitor's setup menu and start code pairing.
+In Home Assistant, choose **Use an eight-digit pairing code** and enter the code, including leading zeros.
 
 For a new installation, leave **Existing history** set to **New setup**.
 [Network settings and pairing help →](docs/user-guide.md#network-and-pairing)

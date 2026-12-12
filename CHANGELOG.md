@@ -1,5 +1,11 @@
 # Changelog
 
+## Home Assistant integration 0.1.5
+
+- Discover R500 monitors with firmware 5.0.6 and approve pairing on the
+  monitor. Compare the three matching words within five minutes of the request
+  appearing. Older firmware uses the eight-digit code flow.
+
 ## Home Assistant integration 0.1.4
 
 - Keep the last available readings and controls through one missed device poll.
