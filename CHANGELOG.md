@@ -1,5 +1,10 @@
 # Changelog
 
+## Home Assistant integration 0.1.6
+
+- Run key generation, key exchange, and key derivation for on-device approval
+  in Home Assistant's executor so pairing keeps the event loop responsive.
+
 ## Home Assistant integration 0.1.5
 
 - Discover R500 monitors with firmware 5.0.6 and approve pairing on the

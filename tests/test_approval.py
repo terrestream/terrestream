@@ -3,6 +3,7 @@
 import asyncio
 import hashlib
 import json
+from threading import get_ident
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
 
@@ -14,6 +15,7 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 from homeassistant.data_entry_flow import FlowResultType
 
+from custom_components.terrestream_local import approval
 from custom_components.terrestream_local.approval import (
     ApprovalError,
     PendingApproval,
@@ -154,7 +156,7 @@ async def test_wait_verifies_pin_and_cancels_on_failure(fails):
 @pytest.mark.parametrize(
     "fault", [None, "wrong_uuid", "commit", "point", "busy", "encoding"]
 )
-async def test_pairing_commitment_and_transcript(fault):
+async def test_pairing_commitment_and_transcript(hass, fault):
     key = ec.derive_private_key(47, ec.SECP256R1())
     public = key.public_key().public_bytes(
         serialization.Encoding.X962, serialization.PublicFormat.UncompressedPoint
@@ -164,6 +166,17 @@ async def test_pairing_commitment_and_transcript(fault):
     nonce, request_id = b"n" * 32, b"i" * 16
     commit = transcript = keys = b""
     begins = 0
+    loop_thread = get_ident()
+    generate_key_pair = approval._generate_key_pair
+    derive_keys = approval._derive_keys
+
+    def generate_off_loop():
+        assert get_ident() != loop_thread
+        return generate_key_pair()
+
+    def derive_off_loop(secret, peer_public, transcript):
+        assert get_ident() != loop_thread
+        return derive_keys(secret, peer_public, transcript)
 
     async def responder(_session, _host, data=None):
         nonlocal commit, transcript, keys, begins
@@ -226,10 +239,9 @@ async def test_pairing_commitment_and_transcript(fault):
         }
 
     with (
-        patch(
-            "custom_components.terrestream_local.approval._request",
-            side_effect=responder,
-        ),
+        patch.object(approval, "_generate_key_pair", generate_off_loop),
+        patch.object(approval, "_derive_keys", derive_off_loop),
+        patch.object(approval, "_request", side_effect=responder),
         patch(
             "custom_components.terrestream_local.approval.asyncio.sleep",
             new=AsyncMock(),
@@ -240,7 +252,7 @@ async def test_pairing_commitment_and_transcript(fault):
         )
         if fault is None:
             pending = await begin_approval(
-                MagicMock(spec=aiohttp.ClientSession), "device.local", expected
+                hass, MagicMock(spec=aiohttp.ClientSession), "device.local", expected
             )
             assert len(pending.words.split()) == 3 and pending.mac == keys[:32]
             assert (
@@ -249,7 +261,10 @@ async def test_pairing_commitment_and_transcript(fault):
         else:
             with pytest.raises((AuthenticationError, ApprovalError)):
                 await begin_approval(
-                    MagicMock(spec=aiohttp.ClientSession), "device.local", expected
+                    hass,
+                    MagicMock(spec=aiohttp.ClientSession),
+                    "device.local",
+                    expected,
                 )
         if fault == "busy":
             assert begins == 2
@@ -306,7 +321,7 @@ def test_rejects_noncanonical_binary_fields(value):
         },
     ],
 )
-async def test_probe_requires_expected_protocol_and_identity_shape(info):
+async def test_probe_requires_expected_protocol_and_identity_shape(hass, info):
     with (
         patch(
             "custom_components.terrestream_local.approval._request", return_value=info
@@ -314,7 +329,7 @@ async def test_probe_requires_expected_protocol_and_identity_shape(info):
         pytest.raises(ApprovalError),
     ):
         await begin_approval(
-            MagicMock(spec=aiohttp.ClientSession), "device.local", None
+            hass, MagicMock(spec=aiohttp.ClientSession), "device.local", None
         )
 
 
@@ -380,6 +395,7 @@ async def test_approval_reauth_preserves_device_and_reports_start_failure(hass, 
             if isinstance(error, ApprovalError)
             else "approval_unavailable"
         }
+        assert begin.await_args.args[0] is hass
         assert begin.await_args.args[-1] == entry.data["credentials"]["uuid"]
 
 

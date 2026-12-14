@@ -1,14 +1,20 @@
 # Release status
 
-**Terrestream℠ Indoor Air Quality sensor · December 12, 2026**
+**Terrestream℠ Indoor Air Quality sensor · December 14, 2026**
 
 | Component | Status |
 |---|---|
-| Custom integration 0.1.5 | Manual archive and HACS custom repository |
+| Custom integration 0.1.6 | Manual archive and HACS custom repository |
 | Optional Alexa companion | Separate native Matterbridge setup via the [Alexa guide](../alexa/README.md) |
 | Python client 0.1.1 | [Published on PyPI](https://pypi.org/project/terrestream-local/0.1.1/); installed automatically by HA |
 | Firmware | Native integration support starts with firmware 4.1.0. On-device approval requires firmware 5.0.6 with local approval support. |
 | HACS default catalog | [Catalog review](https://github.com/hacs/default/pull/15376) is open. Add this repository manually. |
+
+## 0.1.6 pairing verification — December 14, 2026
+
+Automated tests verify that key generation, key exchange, and key derivation run
+in Home Assistant's executor. A simulated R500 verifies the pairing commitment,
+transcript, and derived keys.
 
 ## 0.1.5 pairing verification — December 12, 2026
 

@@ -18,6 +18,7 @@ from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
+from homeassistant.core import HomeAssistant
 
 from terrestream_local import Client, Credentials
 from terrestream_local.client import _host
@@ -171,8 +172,30 @@ class PendingApproval:
         return Credentials(self.uuid, plaintext[:32].hex(), plaintext[32:].hex())
 
 
+def _generate_key_pair() -> tuple[ec.EllipticCurvePrivateKey, bytes]:
+    secret = ec.generate_private_key(ec.SECP256R1())
+    public = secret.public_key().public_bytes(
+        serialization.Encoding.X962, serialization.PublicFormat.UncompressedPoint
+    )
+    return secret, public
+
+
+def _derive_keys(
+    secret: ec.EllipticCurvePrivateKey, peer_public: bytes, transcript: bytes
+) -> bytes:
+    try:
+        peer = ec.EllipticCurvePublicKey.from_encoded_point(ec.SECP256R1(), peer_public)
+        shared = secret.exchange(ec.ECDH(), peer)
+    except ValueError as err:
+        raise AuthenticationError("Invalid device pairing key") from err
+    return HKDF(hashes.SHA256(), 96, transcript, _CONTEXT + b"keys").derive(shared)
+
+
 async def begin_approval(
-    session: aiohttp.ClientSession, host: str, expected_uuid: str | None
+    hass: HomeAssistant,
+    session: aiohttp.ClientSession,
+    host: str,
+    expected_uuid: str | None,
 ) -> PendingApproval:
     info = await _request(session, host)
     _require(info, "ready")
@@ -191,10 +214,7 @@ async def begin_approval(
     if expected_uuid is not None and identity != expected_uuid:
         raise AuthenticationError("Device identity differs from discovery")
     device = identity.encode("ascii")
-    secret = ec.generate_private_key(ec.SECP256R1())
-    public = secret.public_key().public_bytes(
-        serialization.Encoding.X962, serialization.PublicFormat.UncompressedPoint
-    )
+    secret, public = await hass.async_add_executor_job(_generate_key_pair)
     nonce = secrets.token_bytes(32)
     commit = _digest(b"client", device, public, nonce)
     begin = {"op": "begin", "uuid": identity, "commit": commit.hex()}
@@ -225,15 +245,12 @@ async def begin_approval(
         _digest(b"device", device, request_id, commit, peer_public, peer_nonce),
     ):
         raise AuthenticationError("Device did not prove its pairing commitment")
-    try:
-        peer = ec.EllipticCurvePublicKey.from_encoded_point(ec.SECP256R1(), peer_public)
-        shared = secret.exchange(ec.ECDH(), peer)
-    except ValueError as err:
-        raise AuthenticationError("Invalid device pairing key") from err
     transcript = _digest(
         b"transcript", device, request_id, public, nonce, peer_public, peer_nonce
     )
-    keys = HKDF(hashes.SHA256(), 96, transcript, _CONTEXT + b"keys").derive(shared)
+    keys = await hass.async_add_executor_job(
+        _derive_keys, secret, peer_public, transcript
+    )
     bits = int.from_bytes(keys[64:69], "big")
     words = " ".join(WORDS[(bits >> shift) & 2047].upper() for shift in (29, 18, 7))
     return PendingApproval(

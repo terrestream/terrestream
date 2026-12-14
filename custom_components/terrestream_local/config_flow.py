@@ -144,6 +144,7 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 self._host = user_input["host"].strip()
                 try:
                     self._pending = await begin_approval(
+                        self.hass,
                         async_get_clientsession(self.hass),
                         self._host,
                         self._expected_uuid,
